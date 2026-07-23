@@ -52,6 +52,17 @@ a { color: var(--accent); }
   a[href]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #64748B; }
   @page { margin: 18mm 16mm; }
 }
+pre { position: relative; }
+pre::before {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: lowercase;
+  content: attr(data-lang);
+}
 </style>
 </head>
 <body class="min-h-[100dvh]">
@@ -91,7 +102,7 @@ a { color: var(--accent); }
       <section id="architecture" class="section py-12 border-t" style="border-color: var(--border);">
         <h2 class="text-2xl font-semibold mb-4">技术架构</h2>
         <p>Next.js 16 + Turbopack 前端,pnpm monorepo(cli / next / e2e)。skill 是文件系统注册表,新增即加文件夹。</p>
-        <pre class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>html-anything/
+        <pre data-lang="text" class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>html-anything/
 ├── cli/      # CLI 工作区
 ├── next/     # Next.js 应用
 └── e2e/      # 端到端测试</code></pre>
@@ -100,12 +111,12 @@ a { color: var(--accent); }
       <section id="quickstart" class="section py-12 border-t" style="border-color: var(--border);">
         <h2 class="text-2xl font-semibold mb-4">快速上手</h2>
         <h3 id="install" class="text-xl font-medium mt-6 mb-3">安装</h3>
-        <pre class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>git clone https://github.com/nexu-io/html-anything
+        <pre data-lang="bash" class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>git clone https://github.com/nexu-io/html-anything
 cd html-anything
 pnpm install</code></pre>
         <h3 id="config" class="text-xl font-medium mt-8 mb-3">配置</h3>
         <p>设置默认模板与 agent:</p>
-        <pre class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>html-anything config set-default-template doc-kami-parchment</code></pre>
+        <pre data-lang="bash" class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>html-anything config set-default-template doc-kami-parchment</code></pre>
       </section>
 
       <section id="api" class="section py-12 border-t" style="border-color: var(--border);">
@@ -132,8 +143,6 @@ pnpm install</code></pre>
   <script>
 (function () {
   var links = Array.from(document.querySelectorAll('.toc-link'));
-  var map = {};
-  links.forEach(function (l) { map[l.getAttribute('href').slice(1)] = l; });
 
   function setActive(id) {
     links.forEach(function (l) {
