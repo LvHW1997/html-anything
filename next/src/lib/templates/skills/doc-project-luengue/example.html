@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Project Doc - Cold Moon</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #F4F6F8;            /* cold blue-grey white */
+  --surface: #F8FAFB;
+  --surface-2: #ECEFF2;
+  --text: #1A2332;          /* deep blue-grey, not pure black */
+  --text-muted: #64748B;
+  --border: #DDE3EA;
+  --accent: #0D9488;        /* moonlight teal */
+  --accent-deep: #0F766E;
+  --accent-soft: rgba(13, 148, 136, 0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1419;          /* moonlit near-black, not pure black */
+    --surface: #161D24;
+    --surface-2: #1C242C;
+    --text: #E2E8F0;
+    --text-muted: #94A3B8;
+    --border: #243040;
+  }
+}
+body {
+  font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+}
+code, pre, .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+.doc-main { max-width: 860px; margin: 0 auto; }
+.doc-main p { max-width: 72ch; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+a { color: var(--accent); }
+.layout { display: flex; align-items: flex-start; }
+@media print {
+  .no-print { display: none !important; }
+  .toc-sidebar { display: none !important; }
+  .layout { display: block; }
+  .doc-main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  body { background: #fff !important; color: #1A2332 !important; }
+  pre, code { background: #F4F6F8 !important; }
+  .section { break-inside: avoid; page-break-inside: avoid; }
+  h2 { break-after: avoid; }
+  a[href]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #64748B; }
+  @page { margin: 18mm 16mm; }
+}
+</style>
+</head>
+<body class="min-h-[100dvh]">
+  <header class="topbar sticky top-0 z-40 flex items-center justify-between h-16 px-6 border-b"
+          style="background: var(--surface); border-color: var(--border);">
+    <span class="font-semibold tracking-tight">html-anything</span>
+    <button class="no-print inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium border"
+            style="border-color: var(--border); color: var(--text);"
+            onclick="window.print()">
+      导出 PDF
+    </button>
+  </header>
+  <div class="layout">
+    <aside class="toc-sidebar hidden md:block sticky w-60 shrink-0 self-start overflow-y-auto"
+           style="top: 64px; max-height: calc(100dvh - 64px);">
+      <nav class="py-8 pr-4 text-sm">
+        <p class="mb-3 text-xs uppercase tracking-widest" style="color: var(--text-muted);">目录</p>
+        <ul class="space-y-1">
+          <li><a href="#overview" class="toc-link block py-1 rounded px-2" style="color: var(--text-muted);">概述</a></li>
+          <li><a href="#architecture" class="toc-link block py-1 rounded px-2" style="color: var(--text-muted);">技术架构</a></li>
+          <li><a href="#quickstart" class="toc-link block py-1 rounded px-2" style="color: var(--text-muted);">快速上手</a></li>
+          <li><a href="#install" class="toc-link block py-3 pl-4 text-[13px] rounded px-2" style="color: var(--text-muted);">安装</a></li>
+          <li><a href="#config" class="toc-link block py-3 pl-4 text-[13px] rounded px-2" style="color: var(--text-muted);">配置</a></li>
+          <li><a href="#api" class="toc-link block py-1 rounded px-2" style="color: var(--text-muted);">API / 用法</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main class="doc-main px-6 py-12">
+      <h1 class="text-4xl font-semibold tracking-tight">html-anything</h1>
+      <p class="mt-3 text-lg" style="color: var(--text-muted);">本地 AI 代理驱动的 HTML 编辑器,Markdown 即草稿,HTML 即成品。</p>
+
+      <section id="overview" class="section py-12 border-t" style="border-color: var(--border);">
+        <h2 class="text-2xl font-semibold mb-4">概述</h2>
+        <p>html-anything 把你的 Markdown 笔记交给本地 AI 编码代理,生成可直接发布的高保真 HTML。无需额外 API key,复用你已有的 CLI 登录会话。</p>
+      </section>
+
+      <section id="architecture" class="section py-12 border-t" style="border-color: var(--border);">
+        <h2 class="text-2xl font-semibold mb-4">技术架构</h2>
+        <p>Next.js 16 + Turbopack 前端,pnpm monorepo(cli / next / e2e)。skill 是文件系统注册表,新增即加文件夹。</p>
+        <pre class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>html-anything/
+├── cli/      # CLI 工作区
+├── next/     # Next.js 应用
+└── e2e/      # 端到端测试</code></pre>
+      </section>
+
+      <section id="quickstart" class="section py-12 border-t" style="border-color: var(--border);">
+        <h2 class="text-2xl font-semibold mb-4">快速上手</h2>
+        <h3 id="install" class="text-xl font-medium mt-6 mb-3">安装</h3>
+        <pre class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>git clone https://github.com/nexu-io/html-anything
+cd html-anything
+pnpm install</code></pre>
+        <h3 id="config" class="text-xl font-medium mt-8 mb-3">配置</h3>
+        <p>设置默认模板与 agent:</p>
+        <pre class="my-4 rounded-lg p-4 text-sm overflow-x-auto" style="background: var(--surface-2);"><code>html-anything config set-default-template doc-kami-parchment</code></pre>
+      </section>
+
+      <section id="api" class="section py-12 border-t" style="border-color: var(--border);">
+        <h2 class="text-2xl font-semibold mb-4">API / 用法</h2>
+        <div class="callout my-4 rounded-r-lg p-4 border-l-2" style="border-color: var(--accent); background: var(--accent-soft);">
+          <p class="m-0"><strong>提示:</strong>auto 命令会自动匹配模板,convert 命令需手动指定。</p>
+        </div>
+        <table class="w-full text-sm border-collapse my-4">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <th class="text-left py-2 pr-4">命令</th>
+              <th class="text-left py-2 pr-4">作用</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--border);"><td class="py-2 pr-4 mono">auto</td><td class="py-2 pr-4">自动匹配模板并转换</td></tr>
+            <tr style="border-bottom: 1px solid var(--border);"><td class="py-2 pr-4 mono">convert</td><td class="py-2 pr-4">指定模板转换</td></tr>
+            <tr><td class="py-2 pr-4 mono">templates</td><td class="py-2 pr-4">列出全部模板</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+  <script>
+(function () {
+  var links = Array.from(document.querySelectorAll('.toc-link'));
+  var map = {};
+  links.forEach(function (l) { map[l.getAttribute('href').slice(1)] = l; });
+
+  function setActive(id) {
+    links.forEach(function (l) {
+      var active = l.getAttribute('href') === '#' + id;
+      l.style.color = active ? 'var(--accent)' : 'var(--text-muted)';
+      l.style.fontWeight = active ? '600' : '400';
+      l.style.borderLeft = active ? '2px solid var(--accent)' : '2px solid transparent';
+      l.style.paddingLeft = active ? '14px' : '8px';
+    });
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) setActive(e.target.id);
+    });
+  }, { rootMargin: '-80px 0px -70% 0px', threshold: 0 });
+
+  Array.from(document.querySelectorAll('section[id]')).forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>
