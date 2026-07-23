@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>html-anything - 项目说明</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -16,15 +16,14 @@
     --accent: #0D9488;
     --accent-soft: rgba(13, 148, 136, 0.08);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0E1419;
-      --surface: #161D24;
-      --ink: #E2E8F0;
-      --muted: #94A3B8;
-      --rule: #243040;
-      --accent-soft: rgba(45, 212, 191, 0.10);
-    }
+  [data-theme="dark"] {
+    --bg: #0E1419;
+    --surface: #161D24;
+    --ink: #E2E8F0;
+    --muted: #94A3B8;
+    --rule: #243040;
+    --accent: #2DD4BF;
+    --accent-soft: rgba(45, 212, 191, 0.10);
   }
   html { scroll-behavior: smooth; }
   body {
@@ -40,28 +39,39 @@
   .masthead {
     border-bottom: 1px solid var(--rule);
     padding: 14px 32px;
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: baseline;
     font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
     color: var(--muted);
     position: sticky; top: 0; background: var(--bg); z-index: 20;
   }
-  .masthead .proj { color: var(--ink); letter-spacing: .06em; font-weight: 600; }
-  .masthead .proj b { font-family: 'Geist Mono', monospace; }
+  .masthead b { color: var(--ink); letter-spacing: .06em; }
+  .masthead .esc { color: var(--accent); }
   .export-btn {
     font-family: 'Geist', sans-serif; font-size: 12px; letter-spacing: .1em;
     text-transform: uppercase; cursor: pointer;
-    background: transparent; color: var(--ink);
+    background: transparent; color: var(--muted);
     border: 1px solid var(--rule); border-radius: 6px;
-    padding: 6px 12px; transition: border-color .2s, color .2s;
+    padding: 5px 12px; transition: border-color .2s, color .2s;
   }
   .export-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .masthead-right { display: flex; align-items: center; gap: 12px; }
+  .theme-toggle {
+    font-family: 'Geist', sans-serif; font-size: 12px; letter-spacing: .1em;
+    text-transform: uppercase; cursor: pointer;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--rule); border-radius: 6px;
+    padding: 5px 12px; transition: border-color .2s, color .2s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .theme-toggle .ico { font-size: 14px; line-height: 1; }
 
   .layout {
     width: 100%; margin: 0 auto; padding: 0 24px;
     display: grid; grid-template-columns: 248px 1fr; gap: 80px; align-items: start;
   }
 
-  /* left TOC - editorial contents page */
+  /* left TOC - editorial contents page feel */
   .toc {
     position: sticky; top: 80px;
     max-height: calc(100dvh - 96px);
@@ -100,19 +110,20 @@
 
   /* main column */
   .main { padding: 56px 0 96px; min-width: 0; }
+
   .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
   .hero h1 {
     font-family: 'Noto Serif SC', Georgia, serif;
-    font-size: 56px; line-height: 1.05; letter-spacing: -0.02em;
+    font-size: 60px; line-height: 1.05; letter-spacing: -0.02em;
     font-weight: 600; margin: 0;
   }
   .hero h1 em { font-style: italic; color: var(--accent); }
-  .hero-tag { margin-top: 20px; color: var(--muted); font-size: 18px; max-width: 50ch; }
+  .hero-tag { margin-top: 20px; color: var(--muted); font-size: 16px; max-width: 50ch; }
 
   .lede {
     font-family: 'Noto Serif SC', Georgia, serif;
     font-size: 21px; line-height: 1.6; color: var(--ink);
-    max-width: 64ch; margin: 0 0 8px; padding: 40px 0 40px;
+    max-width: 62ch; margin: 0 0 8px; padding: 40px 0 40px;
     border-top: 1px solid var(--rule);
   }
   .lede::first-letter {
@@ -129,12 +140,11 @@
   section h2 .n { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); vertical-align: super; margin-right: 12px; }
   section h3 {
     font-family: 'Geist', sans-serif; font-size: 18px; font-weight: 600;
-    margin: 28px 0 12px; scroll-margin-top: 80px;
+    margin: 28px 0 12px;
   }
   section p { font-size: 16px; margin: 0 0 16px; max-width: 64ch; }
 
-  /* code block with language tag */
-  pre { position: relative; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px; margin: 16px 0; overflow-x: auto; max-width: 64ch; }
+  pre { position: relative; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 20px; margin: 16px 0; overflow-x: auto; }
   pre code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
   pre::before {
     position: absolute; top: 8px; right: 12px;
@@ -145,32 +155,35 @@
 
   .pullquote {
     font-family: 'Noto Serif SC', Georgia, serif;
-    font-size: 26px; line-height: 1.35; letter-spacing: -0.01em;
+    font-size: 28px; line-height: 1.35; letter-spacing: -0.01em;
     color: var(--ink); padding: 22px 0; margin: 28px 0;
     border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
-    max-width: 64ch;
+    max-width: 62ch;
   }
   .pullquote span { color: var(--accent); }
 
   .callout {
     border-left: 2px solid var(--accent); background: var(--accent-soft);
-    padding: 16px 20px; margin: 20px 0; max-width: 64ch;
+    padding: 16px 20px; margin: 20px 0;
     font-size: 15px; border-radius: 0 6px 6px 0;
   }
-  .callout strong { color: var(--accent); }
 
-  table { width: 100%; max-width: 64ch; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
   th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
   th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   td code { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); }
 
-  /* print */
   @media print {
     .no-print, .toc { display: none !important; }
     .layout { display: block; padding: 0; }
     .main { padding: 0; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #fff !important; color: #1A2332 !important; }
+    html[data-theme="dark"] .masthead { background: #fff !important; border-color: #D6DCE4 !important; }
+    html[data-theme="dark"] .masthead b { color: #1A2332 !important; }
+    html[data-theme="dark"] pre { background: #FAFBFC !important; border-color: #D6DCE4 !important; }
+    html[data-theme="dark"] pre code { color: #1A2332 !important; }
     body { background: #fff !important; color: #1A2332 !important; }
-    .masthead { position: static; border-color: #D6DCE4; }
+    .masthead { position: static; }
     .lede, section p, pre, table, .pullquote, .callout { max-width: 100% !important; }
     section { break-inside: avoid; page-break-inside: avoid; }
     h2 { break-after: avoid; }
@@ -180,22 +193,26 @@
   }
 
   @media (max-width: 860px) {
-    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 20px; }
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
     .toc { position: static; max-height: none; padding: 24px 0 0; }
-    .hero h1 { font-size: 38px; }
-    .lede { font-size: 18px; }
+    .hero h1 { font-size: 40px; }
   }
 </style>
 </head>
-<body class="min-h-[100dvh]">
-  <header class="masthead">
-    <span class="proj"><b>html-anything</b></span>
-    <button class="export-btn no-print" onclick="window.print()">导出 PDF</button>
-  </header>
+<body>
+  <div class="masthead">
+    <b>html-anything</b>
+    <div class="masthead-right">
+      <button class="theme-toggle no-print" id="theme-toggle" aria-label="切换主题">
+        <span class="ico" id="theme-ico">☾</span><span id="theme-label">深色</span>
+      </button>
+      <button class="export-btn no-print" onclick="window.print()">导出 PDF</button>
+    </div>
+  </div>
 
   <div class="layout">
     <aside class="toc no-print">
-      <h3>目录</h3>
+      <h3>本期目录</h3>
       <ol>
         <li><a href="#overview" class="toc-link">概述 <span class="sub">01</span></a></li>
         <li><a href="#architecture" class="toc-link">技术架构 <span class="sub">02</span></a></li>
@@ -231,11 +248,11 @@
 
       <section id="quickstart">
         <h2 class="serif"><span class="n">03</span>快速上手</h2>
-        <h3 id="install">安装</h3>
+        <h3>安装</h3>
         <pre data-lang="bash"><code>git clone https://github.com/nexu-io/html-anything
 cd html-anything
 pnpm install</code></pre>
-        <h3 id="config">配置</h3>
+        <h3>配置</h3>
         <p>设置默认模板与 agent:</p>
         <pre data-lang="bash"><code>html-anything config set-default-template doc-kami-parchment</code></pre>
       </section>
@@ -258,6 +275,37 @@ pnpm install</code></pre>
   </div>
 
   <script>
+  // theme toggle - remember choice, default to system
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    var ico = document.getElementById('theme-ico');
+    var label = document.getElementById('theme-label');
+    var stored = null;
+    try { stored = localStorage.getItem('doc-theme'); } catch (e) {}
+
+    function apply(theme) {
+      if (theme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+        ico.textContent = '☀';
+        label.textContent = '浅色';
+      } else {
+        root.removeAttribute('data-theme');
+        ico.textContent = '☾';
+        label.textContent = '深色';
+      }
+    }
+
+    var initial = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    apply(initial);
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem('doc-theme', next); } catch (e) {}
+    });
+  })();
+
   (function () {
     var links = Array.from(document.querySelectorAll('.toc-link'));
     var sections = Array.from(document.querySelectorAll('section[id]'));
@@ -271,13 +319,12 @@ pnpm install</code></pre>
 
     function recompute() {
       var vh = window.innerHeight;
-      var focus = vh * 0.3; // 30% from top = activation line
+      var focus = vh * 0.3;
       var current = sections[0].id;
       for (var i = 0; i < sections.length; i++) {
         if (sections[i].getBoundingClientRect().top <= focus) current = sections[i].id;
         else break;
       }
-      // at page bottom: force the last visible section active
       var docEl = document.documentElement;
       if (window.innerHeight + window.pageYOffset >= docEl.scrollHeight - 4) {
         for (var j = sections.length - 1; j >= 0; j--) {
@@ -290,7 +337,6 @@ pnpm install</code></pre>
     var io = new IntersectionObserver(recompute, { rootMargin: '-30% 0px -68% 0px', threshold: 0 });
     sections.forEach(function (s) { io.observe(s); });
 
-    // bottom sentinel: guarantees a fire when the page bottom is reached
     var sentinel = document.createElement('div');
     sentinel.setAttribute('aria-hidden', 'true');
     sentinel.style.cssText = 'height:1px;width:1px;';
