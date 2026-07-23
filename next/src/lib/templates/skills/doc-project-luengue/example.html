@@ -87,9 +87,17 @@
     font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
     color: var(--muted); margin: 0 0 18px; font-weight: 500;
   }
+  .toc-search {
+    width: 100%; margin: 0 0 16px; padding: 8px 10px;
+    border: 1px solid var(--rule); border-radius: 6px; background: var(--surface);
+    color: var(--ink); font-family: 'Geist', sans-serif; font-size: 13px;
+  }
+  .toc-search::placeholder { color: var(--muted); }
+  .toc-search:focus { outline: none; border-color: var(--accent); }
   .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
   .toc li { counter-increment: toc; border-top: 1px solid var(--rule); }
   .toc li:last-child { border-bottom: 1px solid var(--rule); }
+  .toc li.search-hidden { display: none; }
   .toc a {
     display: flex; gap: 12px; align-items: baseline;
     text-decoration: none; color: var(--muted);
@@ -173,6 +181,20 @@
   th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   td code { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); }
 
+  /* sequence - editorial numbered list */
+  .sequence { counter-reset: item; margin: 20px 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .sequence li { counter-increment: item; position: relative; padding: 12px 0 12px 48px; color: var(--ink); font-size: 16px; line-height: 1.6; }
+  .sequence li::before { content: counter(item, decimal-leading-zero); position: absolute; left: 0; top: 12px; color: var(--accent); font-family: 'Geist Mono', monospace; font-size: 13px; }
+
+  /* details - disclosure, editorial restraint */
+  details { margin: 20px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0; }
+  summary { cursor: pointer; font-family: 'Noto Serif SC', Georgia, serif; font-size: 18px; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+ "; color: var(--accent); font-family: 'Geist Mono', monospace; font-weight: 400; }
+  details[open] summary::before { content: "− "; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  details[open] > p, details[open] > .sequence { margin-top: 12px; }
+
   @media print {
     .no-print, .toc { display: none !important; }
     .layout { display: block; padding: 0; }
@@ -184,10 +206,10 @@
     html[data-theme="dark"] pre code { color: #1A2332 !important; }
     body { background: #fff !important; color: #1A2332 !important; }
     .masthead { position: static; }
-    .lede, section p, pre, table, .pullquote, .callout { max-width: 100% !important; }
+    .lede, section p, pre, table, .pullquote, .callout, .sequence { max-width: 100% !important; }
     section { break-inside: avoid; page-break-inside: avoid; }
     h2 { break-after: avoid; }
-    pre, table { break-inside: avoid; }
+    pre, table, .sequence, details { break-inside: avoid; }
     a[href]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #5A6678; }
     @page { margin: 18mm 16mm; }
   }
@@ -197,9 +219,17 @@
     .toc { position: static; max-height: none; padding: 24px 0 0; }
     .hero h1 { font-size: 40px; }
   }
+  .menu-btn { display: none; }
+  @media (max-width: 860px) {
+    .menu-btn { display: flex; position: fixed; right: 16px; bottom: 16px; z-index: 70; width: 48px; height: 48px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); align-items: center; justify-content: center; font-family: 'Geist', sans-serif; font-size: 12px; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+    .toc { position: fixed; inset: 0 auto 0 0; width: min(82vw, 248px); transform: translateX(-105%); transition: transform .25s ease; box-shadow: 18px 0 46px rgba(0,0,0,.12); max-height: none; padding: 24px 20px; background: var(--bg); z-index: 60; overflow-y: auto; }
+    body.menu-open .toc { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .toc { transition: none; } }
 </style>
 </head>
 <body>
+  <button class="menu-btn no-print" id="menu-btn" aria-label="打开目录" aria-expanded="false">目录</button>
   <div class="masthead">
     <b>html-anything</b>
     <div class="masthead-right">
@@ -213,6 +243,7 @@
   <div class="layout">
     <aside class="toc no-print">
       <h3>本期目录</h3>
+      <input class="toc-search" id="toc-search" type="search" placeholder="筛选章节" aria-label="筛选章节" />
       <ol>
         <li><a href="#overview" class="toc-link">概述 <span class="sub">01</span></a></li>
         <li><a href="#architecture" class="toc-link">技术架构 <span class="sub">02</span></a></li>
@@ -255,6 +286,16 @@ pnpm install</code></pre>
         <h3>配置</h3>
         <p>设置默认模板与 agent:</p>
         <pre data-lang="bash"><code>html-anything config set-default-template doc-kami-parchment</code></pre>
+        <details>
+          <summary>典型工作流</summary>
+          <ol class="sequence">
+            <li>写 Markdown 草稿(内容)。</li>
+            <li>auto 命令自动匹配模板,或 convert 手动指定模板。</li>
+            <li>本地 AI 代理读 skill 的 prompt body + example,生成 HTML。</li>
+            <li>成品 HTML 严格遵循该 skill 的视觉契约。</li>
+            <li>导出 PDF 用浏览器打印,无需后端渲染。</li>
+          </ol>
+        </details>
       </section>
 
       <section id="api">
@@ -344,6 +385,36 @@ pnpm install</code></pre>
     new IntersectionObserver(recompute, { rootMargin: '0px 0px 0px 0px', threshold: 0 }).observe(sentinel);
 
     recompute();
+  })();
+
+  // chapter search filter
+  (function () {
+    var input = document.getElementById('toc-search');
+    if (!input) return;
+    var sections = Array.from(document.querySelectorAll('section[id]'));
+    var items = Array.from(document.querySelectorAll('.toc li'));
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      items.forEach(function (li, i) {
+        var match = !q || (sections[i] && sections[i].textContent.toLowerCase().indexOf(q) !== -1);
+        li.classList.toggle('search-hidden', !match);
+      });
+    });
+  })();
+
+  // mobile drawer
+  (function () {
+    var menuBtn = document.getElementById('menu-btn');
+    if (!menuBtn) return;
+    var links = Array.from(document.querySelectorAll('.toc-link'));
+    function close() { document.body.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = '目录'; }
+    menuBtn.addEventListener('click', function () {
+      var open = document.body.classList.toggle('menu-open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.textContent = open ? '关闭' : '目录';
+    });
+    links.forEach(function (a) { a.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   })();
   </script>
 </body>
