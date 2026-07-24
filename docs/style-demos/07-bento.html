@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bento Grid — taste-skill</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after { box-sizing: border-box; }
+  :root {
+    --bg: #EEF0F3;
+    --tile: #FFFFFF;
+    --ink: #0E1116;
+    --muted: #6A7480;
+    --line: #E2E5EA;
+    --accent: #0D9488;
+    --accent-ink: #FFFFFF;
+    --warm: #F4A28C;
+  }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; min-height: 100dvh; font-family: 'Geist', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 72px; }
+  .back { color: var(--muted); text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 24px; }
+  .back:hover { color: var(--ink); }
+
+  /* bento — 4 cols, asymmetric, rhythm: hero(2x2) + 3 dial + bans + map(2x1) + exit(2x1) */
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 168px; gap: 14px; }
+  .tile { background: var(--tile); border-radius: 22px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 0 rgba(0,0,0,.02); transition: transform .2s ease; }
+  .tile:hover { transform: translateY(-3px); }
+  .tile .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+
+  /* hero tile — dark focal */
+  .hero { grid-column: span 2; grid-row: span 2; background: var(--ink); color: #F2F4F7; padding: 30px 32px; }
+  .hero .eyebrow { color: var(--accent); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .hero h1 { font-size: clamp(30px, 4vw, 42px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; margin: 14px 0 0; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .lede { color: #A9B4C0; font-size: 14px; max-width: 34ch; margin: 16px 0 0; line-height: 1.5; }
+  .hero .tag { font-family: 'Geist Mono', monospace; font-size: 11px; color: #6A7480; }
+
+  /* dial tiles — conic ring progress (Apple Control Center) */
+  .dial { grid-column: span 1; grid-row: span 1; }
+  .ring { --p: 70; width: 56px; height: 56px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p)*1%), var(--line) 0); display: grid; place-items: center; position: relative; }
+  .ring::after { content: ""; position: absolute; inset: 6px; background: var(--tile); border-radius: 50%; }
+  .ring span { position: relative; font-family: 'Geist Mono', monospace; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .dial .t { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
+
+  /* bans tile — warm accent block */
+  .bans { background: var(--warm); color: #3A1E14; }
+  .bans .k { color: #6E3A24; }
+  .bans ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; line-height: 1.85; }
+  .bans li::before { content: "✕ "; color: #B53D1A; font-weight: 700; }
+
+  /* map tile — wide */
+  .map { grid-column: span 2; grid-row: span 1; }
+  .map .rows { font-family: 'Geist Mono', monospace; font-size: 12px; line-height: 2; color: var(--muted); margin: 8px 0 0; }
+  .map .rows b { color: var(--ink); font-weight: 500; }
+  .map .rows em { color: var(--accent); font-style: normal; }
+
+  /* exit tile — wide, accent */
+  .exit { grid-column: span 2; grid-row: span 1; background: var(--accent); color: var(--accent-ink); }
+  .exit .k { color: rgba(255,255,255,.7); }
+  .exit p { font-size: 15px; line-height: 1.45; margin: 8px 0 0; max-width: 40ch; }
+  .exit .code { font-family: 'Geist Mono', monospace; font-size: 12px; opacity: .8; }
+
+  @media (max-width: 860px) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .hero { grid-column: span 2; grid-row: span 2; }
+    .map, .exit { grid-column: span 2; }
+  }
+  @media (max-width: 540px) {
+    .bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
+    .hero, .map, .exit, .dial, .bans { grid-column: span 1; grid-row: auto; }
+    .hero { min-height: 220px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="index.html">← 返回全部风格</a>
+    <div class="bento">
+      <article class="tile hero">
+        <div>
+          <p class="eyebrow">Anti-Slop Frontend Skill</p>
+          <h1>把页面从<em> AI 垃圾</em>里救出来。</h1>
+          <p class="lede">先读 brief,再调旋钮,最后才落代码。每条规则都是上下文的,没有一条自动触发。</p>
+        </div>
+        <span class="tag">taste-skill --no-slop</span>
+      </article>
+
+      <article class="tile dial">
+        <div><div class="k">Variance</div><div class="ring" style="--p:70"><span>7</span></div></div>
+        <p class="t">对称 → 狂放</p>
+      </article>
+      <article class="tile dial">
+        <div><div class="k">Motion</div><div class="ring" style="--p:50"><span>5</span></div></div>
+        <p class="t">静止 → 电影级</p>
+      </article>
+      <article class="tile dial">
+        <div><div class="k">Density</div><div class="ring" style="--p:60"><span>6</span></div></div>
+        <p class="t">画廊 → 驾驶舱</p>
+      </article>
+      <article class="tile bans">
+        <div class="k">AI Tells 禁令</div>
+        <ul>
+          <li>零 em-dash</li>
+          <li>禁 AI 紫渐变</li>
+          <li>禁三列等高卡</li>
+          <li>禁假截图</li>
+        </ul>
+      </article>
+
+      <article class="tile map">
+        <div class="k">设计系统映射</div>
+        <div class="rows">
+          <div><b>Fluent</b> / <em>Microsoft SaaS</em></div>
+          <div><b>Carbon</b> / <em>IBM B2B</em></div>
+          <div><b>Primer</b> / <em>GitHub devtool</em></div>
+          <div><b>原生 CSS</b> / <em>Glass · Bento · Brutal</em></div>
+        </div>
+      </article>
+
+      <article class="tile exit">
+        <div class="k">收尾</div>
+        <p>顺序对了,页面就不是 AI 垃圾。</p>
+        <span class="code">$ exit 0</span>
+      </article>
+    </div>
+  </div>
+</body>
+</html>

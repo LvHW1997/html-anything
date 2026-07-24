@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Glassmorphism / Aurora — taste-skill</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100dvh;
+    font-family: 'Geist', system-ui, sans-serif;
+    color: #EAF0F6;
+    background: #0B1018;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* aurora — layered radial gradients, slow drift, two layers counter-rotating */
+  .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .aurora::before, .aurora::after {
+    content: ""; position: absolute; inset: -20%;
+    background:
+      radial-gradient(1100px 700px at 14% -8%, rgba(45,212,191,.20), transparent 60%),
+      radial-gradient(900px 600px at 100% 12%, rgba(56,132,255,.16), transparent 55%),
+      radial-gradient(820px 820px at 78% 112%, rgba(13,148,136,.18), transparent 60%);
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  .aurora::after {
+    background:
+      radial-gradient(700px 500px at 88% 30%, rgba(125,231,214,.10), transparent 55%),
+      radial-gradient(600px 600px at 10% 80%, rgba(56,132,255,.10), transparent 55%);
+    animation-duration: 28s; animation-direction: alternate-reverse;
+  }
+  @keyframes drift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .aurora::before, .aurora::after { animation: none; } }
+  @media (prefers-reduced-transparency: reduce) { .aurora { display: none; } body { background: #0E1622; } }
+
+  .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 64px 24px 88px; position: relative; z-index: 1; }
+
+  .back { color: #8493A6; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 28px; }
+  .back:hover { color: #EAF0F6; }
+
+  /* glass — 1px inner border + inner highlight + deep cast shadow = real refraction */
+  .glass {
+    background: rgba(255,255,255,.045);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 30px 80px -40px rgba(0,0,0,.7);
+    border-radius: 22px;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass { background: #131B26; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* hero panel */
+  .hero { padding: 48px 52px 44px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #7FE7D6; margin: 0 0 20px; }
+  .pip { width: 7px; height: 7px; border-radius: 50%; background: #2DD4BF; box-shadow: 0 0 10px #2DD4BF; }
+  h1 { font-size: clamp(38px, 6vw, 52px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 18px; }
+  h1 .grad { background: linear-gradient(120deg, #EAF0F6, #7FE7D6 75%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { color: #A9B6C6; font-size: 17px; max-width: 58ch; margin: 0 0 34px; }
+
+  /* bento 2+1 — asymmetric, not three equal tiles */
+  .bento { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto auto; gap: 14px; grid-template-areas: "a b" "a c"; }
+  .tile { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+  .tile.a { grid-area: a; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile.b { grid-area: b; }
+  .tile.c { grid-area: c; }
+  .tile .num { font-family: 'Geist Mono', monospace; font-size: 30px; color: #2DD4BF; letter-spacing: -0.02em; }
+  .tile.a .num { font-size: 44px; }
+  .tile .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8493A6; margin: 2px 0 12px; }
+  .tile .t { font-size: 13px; color: #C7D2DF; margin: 0; }
+  .meter { height: 5px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; margin-top: 14px; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, #0D9488, #2DD4BF); border-radius: 3px; }
+
+  .rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); margin: 30px 0; border: 0; }
+
+  /* tells panel — flatter, narrower radius for hierarchy */
+  .tells { padding: 30px 36px; border-radius: 18px; }
+  .tells .lead { color: #C7D2DF; font-size: 15px; max-width: 62ch; margin: 0 0 20px; }
+  .tells .lead b { color: #EAF0F6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { font-family: 'Geist Mono', monospace; font-size: 12px; padding: 6px 13px; border-radius: 999px; background: rgba(45,212,191,.10); border: 1px solid rgba(45,212,191,.28); color: #9BEFE2; }
+  .chip.dim { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); color: #8493A6; }
+
+  /* footer bar — smallest radius, capstone */
+  .footer { margin-top: 26px; padding: 16px 28px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; font-family: 'Geist Mono', monospace; font-size: 12px; color: #8493A6; }
+  .footer .ok { color: #7FE7D6; }
+
+  @media (max-width: 720px) {
+    .hero { padding: 34px 26px 30px; }
+    .bento { grid-template-columns: 1fr; grid-template-areas: "a" "b" "c"; }
+    .tells { padding: 24px 22px; }
+    .footer { flex-direction: column; gap: 8px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <a class="back" href="index.html">← 返回全部风格</a>
+
+    <article class="glass hero">
+      <p class="eyebrow"><span class="pip" aria-hidden="true"></span> Anti-Slop Frontend Skill</p>
+      <h1>把页面从<span class="grad"> AI 垃圾</span>里救出来。</h1>
+      <p class="lede">落地页、作品集、改版。先读 brief,再调旋钮,最后才落代码。每条规则都是上下文的,没有一条自动触发。</p>
+
+      <div class="bento">
+        <div class="tile a">
+          <div>
+            <div class="num mono">8</div>
+            <div class="k">Design Variance</div>
+          </div>
+          <div>
+            <p class="t">对称 → 狂放。落地页默认偏 7-9,创意 agency 拉满到 9-10。</p>
+            <div class="meter"><i style="width:80%"></i></div>
+          </div>
+        </div>
+        <div class="tile b">
+          <div class="num mono">6</div>
+          <div class="k">Motion</div>
+          <p class="t">静止 → 电影级</p>
+          <div class="meter"><i style="width:60%"></i></div>
+        </div>
+        <div class="tile c">
+          <div class="num mono">4</div>
+          <div class="k">Density</div>
+          <p class="t">画廊 → 驾驶舱</p>
+          <div class="meter"><i style="width:40%"></i></div>
+        </div>
+      </div>
+    </article>
+
+    <hr class="rule" />
+
+    <article class="glass tells">
+      <p class="lead">然后是一套 <b>AI Tells 禁令</b> - 这些是 LLM 最容易偷懒、也最容易被一眼识破的默认审美。破了任意一条,页面就带 AI 味。</p>
+      <div class="chips">
+        <span class="chip">零 em-dash</span>
+        <span class="chip">禁 AI 紫渐变</span>
+        <span class="chip">禁三列等高卡片</span>
+        <span class="chip">禁居中 hero + 网格</span>
+        <span class="chip dim">禁 Inter 默认</span>
+        <span class="chip dim">禁假数据</span>
+        <span class="chip dim">禁 div 假截图</span>
+      </div>
+    </article>
+
+    <footer class="glass footer">
+      <span>taste-skill · glassmorphism demo</span>
+      <span class="ok">exit 0</span>
+    </footer>
+  </div>
+</body>
+</html>

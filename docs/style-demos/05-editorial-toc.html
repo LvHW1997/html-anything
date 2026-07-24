@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Editorial + 目录 — taste-skill</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #F4F6F8;
+    --surface: #FAFBFC;
+    --ink: #1A2332;
+    --muted: #5A6678;
+    --rule: #D6DCE4;
+    --accent: #0D9488;
+    --accent-soft: rgba(13, 148, 136, 0.08);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Geist', system-ui, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.7;
+  }
+  .serif { font-family: 'Noto Serif SC', Georgia, serif; }
+  .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+
+  /* masthead */
+  .masthead {
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 32px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted);
+    position: sticky; top: 0; background: var(--bg); z-index: 20;
+  }
+  .masthead b { color: var(--ink); letter-spacing: .06em; }
+  .masthead .esc { color: var(--accent); }
+
+  .layout {
+    width: 100%; margin: 0 auto; padding: 0 24px;
+    display: grid; grid-template-columns: 248px 1fr; gap: 80px; align-items: start;
+  }
+
+  /* left TOC — editorial contents page feel */
+  .toc {
+    position: sticky; top: 80px;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    padding: 56px 6px 24px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+  .toc::-webkit-scrollbar { width: 4px; }
+  .toc::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+  .toc::-webkit-scrollbar-track { background: transparent; }
+  .toc h3 {
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 18px; font-weight: 500;
+  }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; border-top: 1px solid var(--rule); }
+  .toc li:last-child { border-bottom: 1px solid var(--rule); }
+  .toc a {
+    display: flex; gap: 12px; align-items: baseline;
+    text-decoration: none; color: var(--muted);
+    padding: 11px 0; font-family: 'Noto Serif SC', Georgia, serif;
+    font-size: 15px; line-height: 1.3;
+    transition: color .2s, padding-left .2s;
+    border-left: 2px solid transparent; padding-left: 0;
+  }
+  .toc a::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: 'Geist Mono', monospace; font-size: 11px;
+    color: var(--rule); min-width: 22px;
+  }
+  .toc a:hover { color: var(--ink); }
+  .toc a.active { color: var(--accent); padding-left: 10px; border-left-color: var(--accent); }
+  .toc a.active::before { color: var(--accent); }
+  .toc a .sub { font-size: 12px; color: var(--rule); font-family: 'Geist Mono', monospace; margin-left: auto; }
+
+  /* main column */
+  .main { padding: 56px 0 96px; min-width: 0; }
+  .back { display: inline-block; margin-bottom: 32px; color: var(--muted); text-decoration: none; font-size: 14px; }
+
+  .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+  .hero h1 {
+    font-family: 'Noto Serif SC', Georgia, serif;
+    font-size: 60px; line-height: 1.05; letter-spacing: -0.02em;
+    font-weight: 600; margin: 0;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero-tag { margin-top: 20px; color: var(--muted); font-size: 16px; max-width: 50ch; }
+
+  .lede {
+    font-family: 'Noto Serif SC', Georgia, serif;
+    font-size: 21px; line-height: 1.6; color: var(--ink);
+    max-width: 62ch; margin: 0 0 8px; padding: 40px 0 40px;
+    border-top: 1px solid var(--rule);
+  }
+  .lede::first-letter {
+    font-size: 4em; line-height: .8; float: left;
+    padding: 6px 12px 0 0; color: var(--accent); font-weight: 600;
+  }
+
+  section { padding: 44px 0; border-top: 1px solid var(--rule); scroll-margin-top: 80px; }
+  section h2 {
+    font-family: 'Noto Serif SC', Georgia, serif;
+    font-size: 30px; font-weight: 600; letter-spacing: -0.01em;
+    margin: 0 0 18px;
+  }
+  section h2 .n { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); vertical-align: super; margin-right: 12px; }
+  section p { font-size: 16px; margin: 0 0 16px; max-width: 64ch; }
+
+  .pullquote {
+    font-family: 'Noto Serif SC', Georgia, serif;
+    font-size: 28px; line-height: 1.35; letter-spacing: -0.01em;
+    color: var(--ink); padding: 22px 0; margin: 28px 0;
+    border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+    max-width: 62ch;
+  }
+  .pullquote span { color: var(--accent); }
+
+  .dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 12px; }
+  .dial .k { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .dial .v { font-family: 'Geist Mono', monospace; font-size: 32px; font-weight: 500; color: var(--accent); }
+  .dial .bar { height: 4px; background: var(--rule); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .dial .bar i { display: block; height: 100%; background: var(--accent); }
+
+  .callout {
+    border-left: 2px solid var(--accent); background: var(--accent-soft);
+    padding: 16px 20px; margin: 20px 0; max-width: 64ch;
+    font-size: 15px;
+  }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
+    .toc { position: static; padding: 24px 0 0; }
+    .hero h1 { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+  <div class="masthead">
+    <b>tasteskill</b>
+    <span><span class="esc">Editorial</span> · with Contents</span>
+  </div>
+
+  <div class="layout">
+    <aside class="toc no-print">
+      <h3>本期目录</h3>
+      <ol>
+        <li><a href="#dials" class="toc-link">三旋钮 <span class="sub">01</span></a></li>
+        <li><a href="#tells" class="toc-link">AI Tells 禁令 <span class="sub">02</span></a></li>
+        <li><a href="#systems" class="toc-link">设计系统映射 <span class="sub">03</span></a></li>
+        <li><a href="#aesthetics" class="toc-link">美学语言家族 <span class="sub">04</span></a></li>
+        <li><a href="#hero" class="toc-link">Hero 范式 <span class="sub">05</span></a></li>
+        <li><a href="#vocab" class="toc-link">词汇库 <span class="sub">06</span></a></li>
+      </ol>
+    </aside>
+
+    <main class="main">
+      <a class="back" href="index.html">← 返回全部风格</a>
+
+      <header class="hero">
+        <p class="eyebrow">Anti-Slop Frontend Skill</p>
+        <h1 class="serif">把网页从<br/><em>AI 垃圾</em>里救出来。</h1>
+        <p class="hero-tag">一份拒绝默认审美的前端技能。先读题,再调旋钮,最后才落代码。</p>
+      </header>
+
+      <p class="lede">大多数 LLM 产出的页面之所以难看,不是因为技术不行,而是模型跳过了"读题"这步,直接套了默认审美。taste-skill 用三个旋钮、一套禁令、一个词汇库,强制它先想清楚要做什么样的页面。</p>
+
+      <section id="dials">
+        <h2 class="serif"><span class="n">01</span>三旋钮</h2>
+        <p>核心是三个可调参数,所有布局、动效、密度决策都被它们门控。DESIGN_VARIANCE 控制对称到狂放,MOTION_INTENSITY 控制静止到电影级,VISUAL_DENSITY 控制画廊留白到驾驶舱密集。基线 8 / 6 / 4,按用例预设微调。</p>
+        <div class="dials">
+          <div class="dial"><div class="k">Variance</div><div class="v mono">6</div><div class="bar"><i style="width:60%"></i></div></div>
+          <div class="dial"><div class="k">Motion</div><div class="v mono">4</div><div class="bar"><i style="width:40%"></i></div></div>
+          <div class="dial"><div class="k">Density</div><div class="v mono">3</div><div class="bar"><i style="width:30%"></i></div></div>
+        </div>
+      </section>
+
+      <section id="tells">
+        <h2 class="serif"><span class="n">02</span>AI Tells 禁令</h2>
+        <p>然后是一套 AI Tells 禁令:零 em-dash、禁 AI 紫渐变、禁三列等高卡片、禁居中 hero 配网格背景、禁 Inter 当默认字体。这些是 LLM 最容易偷懒的地方,也是最容易被一眼识破的"AI 味"。</p>
+        <div class="pullquote serif">"先<span>读题</span>,再调旋钮,最后才落代码。顺序反了,就是 AI 垃圾。"</div>
+      </section>
+
+      <section id="systems">
+        <h2 class="serif"><span class="n">03</span>设计系统映射</h2>
+        <p>有官方包的就装官方包,别手搓:Fluent、Material、Carbon、Polaris、Primer、shadcn、GOV.UK、USWDS。一个项目只用一个系统,不在同一棵树里混 Fluent 和 Carbon。</p>
+        <div class="callout">诚实原则:如果 brief 读起来像一个有官方包的系统,就装官方包并真正用它,不要手搓它的 CSS,也不要导入它的 token 然后覆盖九成。</div>
+      </section>
+
+      <section id="aesthetics">
+        <h2 class="serif"><span class="n">04</span>美学语言家族</h2>
+        <p>美学方向没有单一官方包,用原生 CSS 加 Tailwind 老实落地,在注释里标清楚是借鉴灵感还是官方材料:Glassmorphism 玻璃拟态、Bento 瓦片网格、Brutalism 粗野主义、Editorial 杂志、Dark tech 暗黑科技、Aurora 极光、Kinetic typography 动态排版。</p>
+      </section>
+
+      <section id="hero">
+        <h2 class="serif"><span class="n">05</span>Hero 范式</h2>
+        <p>首屏六种性格:Asymmetric Split 非对称分屏、Editorial Manifesto 宣言海报、Video/Media Mask 媒体遮罩、Kinetic-Type 动态字、Curtain-Reveal 幕布、Scroll-Pinned 钉住滚动。按 brief 选一种,不要默认居中。</p>
+      </section>
+
+      <section id="vocab">
+        <h2 class="serif"><span class="n">06</span>词汇库</h2>
+        <p>Section 10 是词汇而非组件库:布局网格、卡片容器、滚动动画、画廊媒体、排版文字、微交互。设计时按需调用,实现和代码草图放在区块库里迭代填充。所有规则都是上下文的,没有一条自动触发。</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    var links = Array.from(document.querySelectorAll('.toc-link'));
+    var sections = Array.from(document.querySelectorAll('section[id]'));
+    if (!sections.length) return;
+
+    function setActive(id) {
+      links.forEach(function (l) {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+      });
+    }
+
+    function recompute() {
+      var vh = window.innerHeight;
+      var focus = vh * 0.3; // 30% from top = activation line
+      var current = sections[0].id;
+      // last section whose top has passed the focus line
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= focus) current = sections[i].id;
+        else break;
+      }
+      // at page bottom: force the last visible section active,
+      // so final sections that never cross the line are reachable
+      var docEl = document.documentElement;
+      if (window.innerHeight + window.pageYOffset >= docEl.scrollHeight - 4) {
+        for (var j = sections.length - 1; j >= 0; j--) {
+          if (sections[j].getBoundingClientRect().top < vh) { current = sections[j].id; break; }
+        }
+      }
+      setActive(current);
+    }
+
+    // fire on band crossings, then recompute from live rects
+    var io = new IntersectionObserver(recompute, { rootMargin: '-30% 0px -68% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+
+    // bottom sentinel: guarantees a fire when the page bottom is reached
+    var sentinel = document.createElement('div');
+    sentinel.setAttribute('aria-hidden', 'true');
+    sentinel.style.cssText = 'height:1px;width:1px;';
+    document.body.appendChild(sentinel);
+    new IntersectionObserver(recompute, { rootMargin: '0px 0px 0px 0px', threshold: 0 }).observe(sentinel);
+
+    recompute();
+  })();
+  </script>
+</body>
+</html>

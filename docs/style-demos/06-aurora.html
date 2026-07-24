@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aurora / Mesh — taste-skill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after { box-sizing: border-box; }
+  :root {
+    --bg: #FBFAF6;
+    --ink: #1B242E;
+    --muted: #5C6B78;
+    --line: #E4E0D6;
+    --accent: #0D7C7C;
+    --accent-soft: rgba(13,124,124,.08);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100dvh;
+    font-family: 'Geist', system-ui, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+
+  /* aurora mesh — warm light, teal/peach/honey blobs, slow drift, two layers */
+  .mesh { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .mesh::before, .mesh::after {
+    content: ""; position: absolute; inset: -20%;
+    background:
+      radial-gradient(900px 620px at 12% 4%, rgba(45,212,191,.22), transparent 58%),
+      radial-gradient(820px 560px at 96% 16%, rgba(244,162,140,.20), transparent 55%),
+      radial-gradient(760px 760px at 80% 108%, rgba(13,124,124,.16), transparent 60%),
+      radial-gradient(600px 420px at 8% 90%, rgba(233,196,106,.16), transparent 55%);
+    animation: drift 26s ease-in-out infinite alternate;
+    filter: blur(6px);
+  }
+  .mesh::after {
+    background:
+      radial-gradient(700px 500px at 70% 30%, rgba(125,231,214,.14), transparent 55%),
+      radial-gradient(560px 560px at 20% 70%, rgba(244,162,140,.12), transparent 55%);
+    animation-duration: 32s; animation-direction: alternate-reverse;
+  }
+  @keyframes drift { from { transform: translate3d(-2%,-1%,0) scale(1); } to { transform: translate3d(2%,2%,0) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .mesh::before, .mesh::after { animation: none; } }
+  @media (prefers-reduced-transparency: reduce) { .mesh { display: none; } }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 24px 80px; position: relative; z-index: 1; }
+  .back { color: var(--muted); text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 32px; }
+  .back:hover { color: var(--ink); }
+
+  /* asymmetric hero — text left, frosted card right */
+  .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; margin-bottom: 64px; }
+  .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 20px; font-weight: 500; }
+  .hero h1 { font-family: 'Fraunces', serif; font-size: clamp(40px, 6vw, 64px); line-height: 1.06; letter-spacing: -0.025em; font-weight: 600; margin: 0 0 22px; font-variation-settings: "opsz" 120; }
+  .hero h1 em { font-style: normal; color: var(--accent); font-weight: 500; }
+  .hero .lede { color: var(--muted); font-size: 17px; max-width: 44ch; margin: 0; }
+
+  /* frosted card on light — inner highlight + soft cast */
+  .card-glass {
+    background: rgba(255,255,255,.55);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 20px 50px -28px rgba(28,40,50,.28);
+    border-radius: 20px; padding: 28px 30px;
+  }
+  @media (prefers-reduced-transparency: reduce) { .card-glass { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+  .card-glass .q { font-family: 'Fraunces', serif; font-size: 22px; line-height: 1.4; color: var(--ink); margin: 0; font-weight: 500; }
+  .card-glass .q span { color: var(--accent); }
+  .card-glass .by { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted); margin: 16px 0 0; letter-spacing: .06em; text-transform: uppercase; }
+
+  /* dials — editorial split with rules, not equal cards */
+  .dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 56px; }
+  .dial { padding: 30px 24px 28px; border-left: 1px solid var(--line); }
+  .dial:first-child { border-left: 0; padding-left: 0; }
+  .dial:last-child { padding-right: 0; }
+  .dial .k { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .dial .v { font-family: 'Fraunces', serif; font-size: 56px; line-height: 1; color: var(--accent); font-weight: 600; letter-spacing: -0.03em; font-variation-settings: "opsz" 144; }
+  .dial .meter { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 16px 0 12px; }
+  .dial .meter i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .dial .t { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* tells — chips */
+  .tells { margin-bottom: 48px; }
+  .sec-head { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; margin: 0 0 20px; letter-spacing: -0.01em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { font-size: 13px; padding: 7px 14px; border-radius: 999px; background: var(--accent-soft); border: 1px solid rgba(13,124,124,.22); color: var(--accent); }
+  .chip.dim { background: rgba(28,40,50,.04); border-color: var(--line); color: var(--muted); }
+
+  /* exit — pullquote */
+  .exit { border-top: 1px solid var(--line); padding-top: 36px; }
+  .exit p { font-family: 'Fraunces', serif; font-size: clamp(22px, 3vw, 30px); line-height: 1.4; color: var(--ink); max-width: 30ch; margin: 0; font-weight: 500; }
+  .exit p span { color: var(--accent); }
+  .exit .sig { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 18px; letter-spacing: .1em; text-transform: uppercase; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; }
+    .dials { grid-template-columns: 1fr; }
+    .dial { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0; }
+    .dial:first-child { border-top: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="wrap">
+    <a class="back" href="index.html">← 返回全部风格</a>
+
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Anti-Slop Frontend Skill</p>
+        <h1 class="serif">把页面从<em> AI 垃圾</em>里救出来。</h1>
+        <p class="lede">落地页、作品集、改版 - 先读 brief,再调旋钮,最后才落代码。每条规则都是上下文的,没有一条自动触发。</p>
+      </div>
+      <aside class="card-glass">
+        <p class="q">"<span>顺序对了</span>,页面就不是 AI 垃圾。"</p>
+        <p class="by">taste-skill · exit 0</p>
+      </aside>
+    </header>
+
+    <section class="dials">
+      <div class="dial">
+        <div class="k">Design Variance</div>
+        <div class="v serif">7</div>
+        <div class="meter"><i style="width:70%"></i></div>
+        <p class="t">对称 → 狂放。落地页默认 7-9。</p>
+      </div>
+      <div class="dial">
+        <div class="k">Motion Intensity</div>
+        <div class="v serif">5</div>
+        <div class="meter"><i style="width:50%"></i></div>
+        <p class="t">静止 → 电影级。声称就要真动。</p>
+      </div>
+      <div class="dial">
+        <div class="k">Visual Density</div>
+        <div class="v serif">6</div>
+        <div class="meter"><i style="width:60%"></i></div>
+        <p class="t">画廊 → 驾驶舱。按用例调。</p>
+      </div>
+    </section>
+
+    <section class="tells">
+      <h2 class="sec-head serif">AI Tells 禁令</h2>
+      <div class="chips">
+        <span class="chip">零 em-dash</span>
+        <span class="chip">禁 AI 紫渐变</span>
+        <span class="chip">禁三列等高卡片</span>
+        <span class="chip">禁居中 hero + 网格</span>
+        <span class="chip dim">禁 Inter 默认</span>
+        <span class="chip dim">禁假数据</span>
+        <span class="chip dim">禁 div 假截图</span>
+      </div>
+    </section>
+
+    <footer class="exit">
+      <p class="serif">所有规则都是上下文的,<span>没有一条自动触发</span>。</p>
+      <p class="sig">taste-skill · aurora demo · 2026</p>
+    </footer>
+  </div>
+</body>
+</html>

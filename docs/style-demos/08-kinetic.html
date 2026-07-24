@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kinetic Typography — taste-skill</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after { box-sizing: border-box; }
+  :root {
+    --bg: #F4F1EA;
+    --ink: #16120E;
+    --muted: #6E665B;
+    --line: #DDD6C8;
+    --accent: #C0392B;
+  }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; min-height: 100dvh; font-family: 'Bricolage Grotesque', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 0; }
+  .back { color: var(--muted); text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 24px; font-family: 'Geist Mono', monospace; }
+  .back:hover { color: var(--ink); }
+
+  /* kinetic hero — huge type, scramble target */
+  .hero { padding: 32px 0 56px; }
+  .hero .tag { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); letter-spacing: .04em; margin: 0 0 18px; }
+  .hero h1 { font-size: clamp(56px, 13vw, 168px); line-height: .92; letter-spacing: -0.04em; font-weight: 800; margin: 0; font-variation-settings: "opsz" 96; }
+  .hero .lede { font-size: clamp(18px, 2.4vw, 24px); color: var(--muted); max-width: 30ch; margin: 28px 0 0; line-height: 1.4; font-weight: 400; }
+  .hero .lede b { color: var(--accent); font-weight: 600; }
+
+  /* marquee — infinite horizontal band, full-bleed */
+  .marquee { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); overflow: hidden; white-space: nowrap; padding: 14px 0; background: var(--ink); color: var(--bg); }
+  .marquee-track { display: inline-flex; gap: 40px; animation: scroll 26s linear infinite; font-family: 'Geist Mono', monospace; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; padding-left: 40px; }
+  .marquee-track span { display: inline-flex; align-items: center; gap: 40px; }
+  .marquee-track span::after { content: "✕"; color: var(--accent); }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* dials — oversized numbers */
+  .dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 64px 0; border-bottom: 1px solid var(--line); }
+  .dial { padding: 0 28px; border-left: 1px solid var(--line); }
+  .dial:first-child { border-left: 0; padding-left: 0; }
+  .dial:last-child { padding-right: 0; }
+  .dial .k { font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .dial .v { font-size: clamp(72px, 11vw, 132px); line-height: 1; font-weight: 800; letter-spacing: -0.05em; font-variation-settings: "opsz" 96; }
+  .dial .v .unit { color: var(--accent); font-size: .42em; vertical-align: super; letter-spacing: 0; }
+  .dial .t { font-size: 14px; color: var(--muted); margin: 12px 0 0; max-width: 22ch; line-height: 1.45; }
+
+  /* tells — big struck list */
+  .tells { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  .tells h2 { font-family: 'Geist Mono', monospace; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 24px; }
+  .ban-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+  .ban-list li { font-size: clamp(22px, 3vw, 32px); font-weight: 600; padding: 12px 0; border-bottom: 1px solid var(--line); letter-spacing: -0.02em; }
+  .ban-list li::before { content: "✕ "; color: var(--accent); font-weight: 400; }
+
+  /* exit — huge */
+  .exit { padding: 72px 0 80px; }
+  .exit p { font-size: clamp(48px, 8vw, 104px); line-height: .98; letter-spacing: -0.04em; font-weight: 800; margin: 0; font-variation-settings: "opsz" 96; }
+  .exit p span { color: var(--accent); }
+  .exit .sig { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--muted); margin: 28px 0 0; letter-spacing: .04em; }
+
+  @media (max-width: 760px) {
+    .dials { grid-template-columns: 1fr; gap: 32px; }
+    .dial { border-left: 0; padding: 0; }
+    .ban-list { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="index.html">← 返回全部风格</a>
+
+    <header class="hero">
+      <p class="tag mono">$ taste-skill --no-slop</p>
+      <h1><span id="kt">anti-slop</span></h1>
+      <p class="lede">先读 brief,再调旋钮,最后才落代码。<b>每条规则都是上下文的</b>,没有一条自动触发。</p>
+    </header>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>零 em-dash</span><span>禁 AI 紫渐变</span><span>禁三列等高卡片</span><span>禁居中 hero</span><span>禁 Inter 默认</span><span>禁假数据</span><span>禁假截图</span>
+      <span>零 em-dash</span><span>禁 AI 紫渐变</span><span>禁三列等高卡片</span><span>禁居中 hero</span><span>禁 Inter 默认</span><span>禁假数据</span><span>禁假截图</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="dials">
+      <div class="dial">
+        <div class="k mono">Design Variance</div>
+        <div class="v">7<span class="unit">/10</span></div>
+        <p class="t">对称 → 狂放。落地页默认 7-9。</p>
+      </div>
+      <div class="dial">
+        <div class="k mono">Motion Intensity</div>
+        <div class="v">5<span class="unit">/10</span></div>
+        <p class="t">静止 → 电影级。声称就要真动。</p>
+      </div>
+      <div class="dial">
+        <div class="k mono">Visual Density</div>
+        <div class="v">6<span class="unit">/10</span></div>
+        <p class="t">画廊 → 驾驶舱。按用例调。</p>
+      </div>
+    </section>
+
+    <section class="tells">
+      <h2>// AI Tells 禁令</h2>
+      <ul class="ban-list">
+        <li>零 em-dash</li>
+        <li>禁 AI 紫渐变</li>
+        <li>禁三列等高卡片</li>
+        <li>禁居中 hero + 网格</li>
+        <li>禁 Inter 当默认字体</li>
+        <li>禁假数据 / Jane Doe</li>
+      </ul>
+    </section>
+
+    <footer class="exit">
+      <p>exit <span>0</span></p>
+      <p class="sig mono">taste-skill · kinetic demo · 顺序对了,页面就不是 AI 垃圾</p>
+    </footer>
+  </div>
+
+  <script>
+  // scramble reveal on load — reduced-motion skips to final text
+  (function () {
+    var el = document.getElementById('kt');
+    if (!el) return;
+    var final = el.textContent;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { el.textContent = final; return; }
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#@%&*';
+    var iter = 0; var max = final.length * 6;
+    function tick() {
+      el.textContent = final.split('').map(function (c, i) {
+        if (i < iter / 6) return final[i];
+        return chars[Math.floor(Math.random() * chars.length)];
+      }).join('');
+      iter++;
+      if (iter >= max) { el.textContent = final; return; }
+      setTimeout(tick, 45);
+    }
+    tick();
+  })();
+  </script>
+</body>
+</html>

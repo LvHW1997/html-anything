@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light">
+<title>html-anything - 项目说明(极光)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after { box-sizing: border-box; }
+  :root {
+    --bg: #FBFAF6;
+    --ink: #1B242E;
+    --muted: #5C6B78;
+    --line: #E4E0D6;
+    --accent: #0D7C7C;
+    --accent-soft: rgba(13,124,124,.08);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100dvh;
+    font-family: 'Geist', system-ui, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .serif { font-family: 'Fraunces', Georgia, serif; font-variation-settings: "opsz" 120; }
+  .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+
+  /* aurora mesh — fixed, two layers counter-drifting */
+  .mesh { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .mesh::before, .mesh::after {
+    content: ""; position: absolute; inset: -20%;
+    background:
+      radial-gradient(900px 620px at 12% 4%, rgba(45,212,191,.20), transparent 58%),
+      radial-gradient(820px 560px at 96% 16%, rgba(244,162,140,.18), transparent 55%),
+      radial-gradient(760px 760px at 80% 108%, rgba(13,124,124,.14), transparent 60%),
+      radial-gradient(600px 420px at 8% 90%, rgba(233,196,106,.14), transparent 55%);
+    animation: drift 26s ease-in-out infinite alternate; filter: blur(6px);
+  }
+  .mesh::after {
+    background:
+      radial-gradient(700px 500px at 70% 30%, rgba(125,231,214,.12), transparent 55%),
+      radial-gradient(560px 560px at 20% 70%, rgba(244,162,140,.10), transparent 55%);
+    animation-duration: 32s; animation-direction: alternate-reverse;
+  }
+  @keyframes drift { from { transform: translate3d(-2%,-1%,0) scale(1); } to { transform: translate3d(2%,2%,0) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .mesh::before, .mesh::after { animation: none; } }
+  @media (prefers-reduced-transparency: reduce) { .mesh { display: none; } }
+
+  /* masthead */
+  .masthead {
+    border-bottom: 1px solid var(--line); padding: 14px 32px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    position: sticky; top: 0; background: rgba(251,250,246,.82);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 20;
+  }
+  .masthead b { color: var(--ink); letter-spacing: .06em; font-weight: 600; }
+  .export-btn {
+    font-family: 'Geist', sans-serif; font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    cursor: pointer; background: transparent; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; transition: border-color .2s, color .2s;
+  }
+  .export-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .layout { width: 100%; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 248px 1fr; gap: 80px; align-items: start; position: relative; z-index: 1; }
+
+  /* left TOC */
+  .toc { position: sticky; top: 80px; max-height: calc(100dvh - 96px); overflow-y: auto; padding: 56px 6px 24px 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .toc::-webkit-scrollbar { width: 4px; } .toc::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; } .toc::-webkit-scrollbar-track { background: transparent; }
+  .toc h3 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; font-weight: 500; }
+  .toc-search { width: 100%; margin: 0 0 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.5); color: var(--ink); font-family: 'Geist', sans-serif; font-size: 13px; }
+  .toc-search::placeholder { color: var(--muted); } .toc-search:focus { outline: none; border-color: var(--accent); }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; border-top: 1px solid var(--line); }
+  .toc li:last-child { border-bottom: 1px solid var(--line); }
+  .toc li.search-hidden { display: none; }
+  .toc a { display: flex; gap: 12px; align-items: baseline; text-decoration: none; color: var(--muted); padding: 11px 0; font-family: 'Fraunces', serif; font-size: 15px; line-height: 1.3; font-variation-settings: "opsz" 48; transition: color .2s, padding-left .2s; border-left: 2px solid transparent; padding-left: 0; }
+  .toc a::before { content: counter(toc, decimal-leading-zero); font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--line); min-width: 22px; }
+  .toc a:hover { color: var(--ink); }
+  .toc a.active { color: var(--accent); padding-left: 10px; border-left-color: var(--accent); }
+  .toc a.active::before { color: var(--accent); }
+
+  /* main column */
+  .main { padding: 56px 0 96px; min-width: 0; }
+  .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+  .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: end; margin-bottom: 16px; }
+  .hero h1 { font-family: 'Fraunces', serif; font-size: clamp(40px, 6vw, 60px); line-height: 1.06; letter-spacing: -0.025em; font-weight: 600; margin: 0; font-variation-settings: "opsz" 120; }
+  .hero h1 em { font-style: normal; color: var(--accent); font-weight: 500; }
+  .hero-tag { color: var(--muted); font-size: 16px; max-width: 44ch; margin: 20px 0 0; }
+  .card-glass { background: rgba(255,255,255,.55); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 20px 50px -28px rgba(28,40,50,.28); border-radius: 20px; padding: 24px 26px; }
+  @media (prefers-reduced-transparency: reduce) { .card-glass { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+  .card-glass .q { font-family: 'Fraunces', serif; font-size: 20px; line-height: 1.4; color: var(--ink); margin: 0; font-weight: 500; }
+  .card-glass .q span { color: var(--accent); }
+  .card-glass .by { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted); margin: 14px 0 0; letter-spacing: .06em; text-transform: uppercase; }
+
+  .lede { font-family: 'Fraunces', serif; font-size: 21px; line-height: 1.6; color: var(--ink); max-width: 62ch; margin: 40px 0 8px; padding: 40px 0; border-top: 1px solid var(--line); font-variation-settings: "opsz" 144; }
+  .lede::first-letter { font-size: 4em; line-height: .8; float: left; padding: 6px 12px 0 0; color: var(--accent); font-weight: 600; }
+
+  section { padding: 44px 0; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  section h2 { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 18px; font-variation-settings: "opsz" 96; }
+  section h2 .n { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); vertical-align: super; margin-right: 12px; }
+  section h3 { font-family: 'Geist', sans-serif; font-size: 18px; font-weight: 600; margin: 28px 0 12px; }
+  section p { font-size: 16px; margin: 0 0 16px; max-width: 64ch; }
+
+  pre { position: relative; background: rgba(255,255,255,.5); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; margin: 16px 0; overflow-x: auto; }
+  pre code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+  pre::before { position: absolute; top: 8px; right: 12px; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted); text-transform: lowercase; content: attr(data-lang); }
+
+  .pullquote { font-family: 'Fraunces', serif; font-size: 28px; line-height: 1.35; letter-spacing: -0.01em; color: var(--ink); padding: 22px 0; margin: 28px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); max-width: 62ch; font-variation-settings: "opsz" 120; }
+  .pullquote span { color: var(--accent); }
+
+  .callout { border-left: 2px solid var(--accent); background: var(--accent-soft); padding: 16px 20px; margin: 20px 0; font-size: 15px; border-radius: 0 6px 6px 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  td code { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); }
+
+  .sequence { counter-reset: item; margin: 20px 0; padding: 0; list-style: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .sequence li { counter-increment: item; position: relative; padding: 12px 0 12px 48px; color: var(--ink); font-size: 16px; line-height: 1.6; }
+  .sequence li::before { content: counter(item, decimal-leading-zero); position: absolute; left: 0; top: 12px; color: var(--accent); font-family: 'Geist Mono', monospace; font-size: 13px; }
+
+  details { margin: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; }
+  summary { cursor: pointer; font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+ "; color: var(--accent); font-family: 'Geist Mono', monospace; font-weight: 400; }
+  details[open] summary::before { content: "− "; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  details[open] > p, details[open] > .sequence { margin-top: 12px; }
+
+  .menu-btn { display: none; }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
+    .hero { grid-template-columns: 1fr; gap: 28px; }
+    .menu-btn { display: flex; position: fixed; right: 16px; bottom: 16px; z-index: 70; width: 48px; height: 48px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.7); color: var(--ink); align-items: center; justify-content: center; font-family: 'Geist', sans-serif; font-size: 12px; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.08); backdrop-filter: blur(8px); }
+    .toc { position: fixed; inset: 0 auto 0 0; width: min(82vw, 248px); transform: translateX(-105%); transition: transform .25s ease; box-shadow: 18px 0 46px rgba(0,0,0,.12); max-height: none; padding: 24px 20px; background: var(--bg); z-index: 60; overflow-y: auto; }
+    body.menu-open .toc { transform: none; }
+  }
+
+  @media print {
+    .no-print, .toc, .mesh, .menu-btn { display: none !important; }
+    .layout { display: block; padding: 0; }
+    .main { padding: 0; }
+    .masthead { position: static; background: #fff; }
+    body { background: #fff; color: #1B242E; }
+    .card-glass { background: #fff; box-shadow: none; }
+    .lede, section p, pre, table, .pullquote, .callout, .sequence { max-width: 100% !important; }
+    section { break-inside: avoid; } h2 { break-after: avoid; }
+    pre, table, .sequence, details { break-inside: avoid; }
+    a[href]::after { content: " (" attr(href) ")"; font-size: .8em; color: #5C6B78; }
+    @page { margin: 18mm 16mm; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .toc { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="mesh" aria-hidden="true"></div>
+  <button class="menu-btn no-print" id="menu-btn" aria-label="打开目录" aria-expanded="false">目录</button>
+  <div class="masthead">
+    <b>html-anything</b>
+    <button class="export-btn no-print" onclick="window.print()">导出 PDF</button>
+  </div>
+
+  <div class="layout">
+    <aside class="toc no-print">
+      <h3>本期目录</h3>
+      <input class="toc-search" id="toc-search" type="search" placeholder="筛选章节" aria-label="筛选章节" />
+      <ol>
+        <li><a href="#overview" class="toc-link">概述 <span class="sub">01</span></a></li>
+        <li><a href="#architecture" class="toc-link">技术架构 <span class="sub">02</span></a></li>
+        <li><a href="#quickstart" class="toc-link">快速上手 <span class="sub">03</span></a></li>
+        <li><a href="#api" class="toc-link">API / 用法 <span class="sub">04</span></a></li>
+      </ol>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">项目说明</p>
+          <h1 class="serif">本地 AI 代理驱动的<br/><em>HTML 编辑器</em></h1>
+          <p class="hero-tag">Markdown 即草稿,HTML 即成品。</p>
+        </div>
+        <aside class="card-glass">
+          <p class="q">"<span>顺序对了</span>,页面就不是 AI 垃圾。"</p>
+          <p class="by">html-anything · exit 0</p>
+        </aside>
+      </header>
+
+      <p class="lede">html-anything 把你的 Markdown 笔记交给本地 AI 编码代理,生成可直接发布的高保真 HTML。无需额外 API key,复用你已有的 CLI 登录会话。</p>
+
+      <section id="overview">
+        <h2 class="serif"><span class="n">01</span>概述</h2>
+        <p>html-anything 是一个把 Markdown 转成设计精良 HTML 的工具链。它把"选模板、读内容、生成 HTML"这件事交给本地 AI 编码代理,你只管写 Markdown,成品的视觉由 skill 模板保证。</p>
+        <p>skill 是文件系统注册表 - 一个文件夹就是一个 skill,内含 SKILL.md(定义生成规则)和 example(视觉契约)。新增 skill 不需要改任何 TS 代码,放进目录即被自动加载。</p>
+      </section>
+
+      <section id="architecture">
+        <h2 class="serif"><span class="n">02</span>技术架构</h2>
+        <p>Next.js 16 + Turbopack 前端,pnpm monorepo(cli / next / e2e)。skill 是文件系统注册表,新增即加文件夹。</p>
+        <pre data-lang="text"><code>html-anything/
+├── cli/      # CLI 工作区
+├── next/     # Next.js 应用
+└── e2e/      # 端到端测试</code></pre>
+        <div class="pullquote serif">"<span>Markdown 即草稿</span>,HTML 即成品。"</div>
+      </section>
+
+      <section id="quickstart">
+        <h2 class="serif"><span class="n">03</span>快速上手</h2>
+        <h3>安装</h3>
+        <pre data-lang="bash"><code>git clone https://github.com/nexu-io/html-anything
+cd html-anything
+pnpm install</code></pre>
+        <h3>配置</h3>
+        <p>设置默认模板与 agent:</p>
+        <pre data-lang="bash"><code>html-anything config set-default-template doc-aurora</code></pre>
+        <details>
+          <summary>典型工作流</summary>
+          <ol class="sequence">
+            <li>写 Markdown 草稿(内容)。</li>
+            <li>auto 命令自动匹配模板,或 convert 手动指定模板。</li>
+            <li>本地 AI 代理读 skill 的 prompt body + example,生成 HTML。</li>
+            <li>成品 HTML 严格遵循该 skill 的视觉契约。</li>
+            <li>导出 PDF 用浏览器打印,无需后端渲染。</li>
+          </ol>
+        </details>
+      </section>
+
+      <section id="api">
+        <h2 class="serif"><span class="n">04</span>API / 用法</h2>
+        <div class="callout"><strong>提示:</strong>auto 命令会自动匹配模板,convert 命令需手动指定。</div>
+        <table>
+          <thead><tr><th>命令</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>auto</code></td><td>自动匹配模板并转换</td></tr>
+            <tr><td><code>convert</code></td><td>指定模板转换</td></tr>
+            <tr><td><code>templates</code></td><td>列出全部模板</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    var links = Array.from(document.querySelectorAll('.toc-link'));
+    var sections = Array.from(document.querySelectorAll('section[id]'));
+    if (!sections.length) return;
+    function setActive(id) { links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + id); }); }
+    function recompute() {
+      var vh = window.innerHeight, focus = vh * 0.3, current = sections[0].id;
+      for (var i = 0; i < sections.length; i++) { if (sections[i].getBoundingClientRect().top <= focus) current = sections[i].id; else break; }
+      var docEl = document.documentElement;
+      if (window.innerHeight + window.pageYOffset >= docEl.scrollHeight - 4) {
+        for (var j = sections.length - 1; j >= 0; j--) { if (sections[j].getBoundingClientRect().top < vh) { current = sections[j].id; break; } }
+      }
+      setActive(current);
+    }
+    var io = new IntersectionObserver(recompute, { rootMargin: '-30% 0px -68% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+    var sentinel = document.createElement('div'); sentinel.setAttribute('aria-hidden', 'true'); sentinel.style.cssText = 'height:1px;width:1px;'; document.body.appendChild(sentinel);
+    new IntersectionObserver(recompute, { rootMargin: '0px 0px 0px 0px', threshold: 0 }).observe(sentinel);
+    recompute();
+  })();
+
+  (function () {
+    var input = document.getElementById('toc-search'); if (!input) return;
+    var sections = Array.from(document.querySelectorAll('section[id]'));
+    var items = Array.from(document.querySelectorAll('.toc li'));
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      items.forEach(function (li, i) { var match = !q || (sections[i] && sections[i].textContent.toLowerCase().indexOf(q) !== -1); li.classList.toggle('search-hidden', !match); });
+    });
+  })();
+
+  (function () {
+    var menuBtn = document.getElementById('menu-btn'); if (!menuBtn) return;
+    var links = Array.from(document.querySelectorAll('.toc-link'));
+    function close() { document.body.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = '目录'; }
+    menuBtn.addEventListener('click', function () { var open = document.body.classList.toggle('menu-open'); menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.textContent = open ? '关闭' : '目录'; });
+    links.forEach(function (a) { a.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  })();
+  </script>
+</body>
+</html>

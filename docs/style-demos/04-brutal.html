@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Brutalism — taste-skill</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F2F3F5;
+    --ink: #0A0A0A;
+    --paper: #FFFFFF;
+    --accent: #0D9488;
+  }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.5;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* raw border bar */
+  .topbar {
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+    padding: 14px 0;
+  }
+  .topbar-in { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar .id { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; letter-spacing: -.02em; }
+  .topbar .id b { background: var(--ink); color: var(--paper); padding: 2px 6px; }
+  .topbar .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .topbar .meta span { background: var(--accent); color: #fff; padding: 2px 6px; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* massive headline */
+  .hero { padding: 56px 0 0; }
+  .hero .tag { font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 16px; }
+  .hero h1 {
+    font-weight: 800; font-size: clamp(48px, 9vw, 120px);
+    line-height: .92; letter-spacing: -0.045em; text-transform: uppercase;
+  }
+  .hero h1 .out { -webkit-text-stroke: 2px var(--ink); color: transparent; }
+  .hero h1 .blk { background: var(--ink); color: var(--paper); padding: 0 .06em; display: inline-block; }
+  .hero .sub {
+    border-top: 2px solid var(--ink); margin-top: 28px; padding-top: 20px;
+    max-width: 60ch; font-size: 18px; line-height: 1.5;
+  }
+
+  /* numbered sections with hard rules */
+  .grid16 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0; border-top: 2px solid var(--ink); margin-top: 56px; }
+  .sec { grid-column: span 12; border-bottom: 2px solid var(--ink); padding: 32px 0; display: grid; grid-template-columns: 60px 1fr; gap: 24px; }
+  .sec .n { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; }
+  .sec h2 { font-weight: 800; font-size: 28px; letter-spacing: -.02em; text-transform: uppercase; margin-bottom: 14px; }
+  .sec p { font-size: 16px; max-width: 62ch; line-height: 1.55; }
+
+  /* dial table */
+  .dials { border: 2px solid var(--ink); width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .dials th, .dials td { border: 1px solid var(--ink); padding: 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; text-align: left; }
+  .dials th { background: var(--ink); color: var(--paper); text-transform: uppercase; letter-spacing: .06em; }
+  .dials td.v { font-weight: 700; color: var(--accent); }
+
+  .bans { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 2px solid var(--ink); margin-top: 8px; }
+  .bans div { border: 1px solid var(--ink); padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .bans div::before { content: "✕ "; color: var(--accent); font-weight: 700; }
+
+  .footer { border-top: 2px solid var(--ink); margin-top: 56px; padding: 24px 0 64px; font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; display: flex; justify-content: space-between; }
+  .back { color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); }
+  @media (max-width: 720px) { .bans { grid-template-columns: 1fr; } .hero .sub { font-size: 16px; } }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-in">
+      <span class="id"><b>TS</b> taste-skill</span>
+      <span class="meta"><span>AESTHETIC / BRUTALISM</span></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <a class="back mono" style="display:inline-block;margin:24px 0;border:0;" href="index.html">← index</a>
+
+    <section class="hero">
+      <p class="tag mono">// anti-slop frontend skill</p>
+      <h1>
+        <span class="out">把</span> <span class="blk">页面</span><br/>
+        从 <span class="out">AI 垃圾</span><br/>
+        里救<span class="blk">出来</span>。
+      </h1>
+      <p class="sub">落地页、作品集、改版。先读 brief,再调旋钮,最后才落代码。每条规则都是上下文的 - 没有一条自动触发。</p>
+    </section>
+
+    <div class="grid16">
+      <div class="sec">
+        <div class="n">01</div>
+        <div>
+          <h2>三旋钮</h2>
+          <p>所有布局、动效、密度决策都被三个旋钮门控。基线 8 / 6 / 4,按用例预设微调。</p>
+          <table class="dials">
+            <thead><tr><th>Dial</th><th>1</th><th>10</th><th>基线</th></tr></thead>
+            <tbody>
+              <tr><td>DESIGN_VARIANCE</td><td>对称</td><td>狂放</td><td class="v">8</td></tr>
+              <tr><td>MOTION_INTENSITY</td><td>静止</td><td>电影级</td><td class="v">6</td></tr>
+              <tr><td>VISUAL_DENSITY</td><td>画廊</td><td>驾驶舱</td><td class="v">4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="n">02</div>
+        <div>
+          <h2>AI Tells 禁令</h2>
+          <p>LLM 最容易偷懒、也最容易被一眼识破的默认审美:</p>
+          <div class="bans">
+            <div>零 em-dash(用连字符)</div>
+            <div>禁 AI 紫渐变 (LILA)</div>
+            <div>禁三列等高卡片</div>
+            <div>禁居中 hero + 网格背景</div>
+            <div>禁 Inter 当默认字体</div>
+            <div>禁假数据 / Jane Doe</div>
+            <div>禁手画 SVG 图标</div>
+            <div>禁 div 假截图</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="n">03</div>
+        <div>
+          <h2>设计系统映射</h2>
+          <p>有官方包就装官方包 - Fluent、Material、Carbon、Primer、shadcn、GOV.UK、USWDS。一个项目只用一个系统。美学方向(Glassmorphism、Bento、Brutalism、Editorial、Dark tech)没官方包,原生 CSS 加 Tailwind 老实落地。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>taste-skill / brutalism demo</span>
+      <span>exit 0</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>taste-skill 风格 Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: #0E1116;
+    color: #E6EAF0;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 80px 28px 120px; }
+  h1 { font-size: 38px; letter-spacing: -0.02em; margin: 0 0 12px; font-weight: 600; }
+  .lede { color: #8B95A5; font-size: 17px; max-width: 60ch; margin-bottom: 56px; }
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    border: 1px solid #232A33; border-radius: 14px;
+    padding: 28px 30px; margin-bottom: 18px;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: #3A4554; transform: translateY(-2px); }
+  .row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 4px; background: #1A222B; color: #9AA6B6;
+  }
+  .name { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  .desc { color: #8B95A5; font-size: 15px; margin: 10px 0 0; max-width: 64ch; }
+  .dials { color: #5E6B7C; font-size: 13px; margin-top: 12px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .back { display: inline-block; margin-top: 40px; color: #8B95A5; text-decoration: none; font-size: 14px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>taste-skill 风格 Demo</h1>
+    <p class="lede">同一段内容(taste-skill 介绍),用四种 taste-skill 美学语言各渲染一遍。点开看哪种最接近你要的"冷月白"调子。</p>
+
+    <a class="card" href="01-editorial.html">
+      <div class="row"><span class="tag">Aesthetic</span><span class="name">Editorial / Magazine 编辑杂志</span></div>
+      <p class="desc">衬线大标题 + 不对称留白 + 杂志感分栏。冷白底配青绿强调,把技术文档当一篇长文来排。</p>
+      <p class="dials">VARIANCE 6 · MOTION 4 · DENSITY 3 · 冷月白(浅)</p>
+    </a>
+
+    <a class="card" href="02-darktech.html">
+      <div class="row"><span class="tag">Aesthetic</span><span class="name">Dark Tech / Hacker 暗黑科技</span></div>
+      <p class="desc">月夜深色为主角,Mono 字体当视觉主角,青绿是唯一月光高亮。最贴"冷月"意象,像真正的工程文档。</p>
+      <p class="dials">VARIANCE 5 · MOTION 3 · DENSITY 5 · 冷月白(深)</p>
+    </a>
+
+    <a class="card" href="03-glass.html">
+      <div class="row"><span class="tag">Aesthetic</span><span class="name">Glassmorphism 冷调玻璃</span></div>
+      <p class="desc">磨砂玻璃面板 + 内描边 + 高光。冷色渐变底上的半透明卡片,有 Apple 式密度。</p>
+      <p class="dials">VARIANCE 7 · MOTION 5 · DENSITY 4 · 冷月白(渐变)</p>
+    </a>
+
+    <a class="card" href="04-brutal.html">
+      <div class="row"><span class="tag">Aesthetic</span><span class="name">Brutalism 粗野主义</span></div>
+      <p class="desc">直角 + Mono + 裸边框 + 极端字号反差 + 16 列网格。冷静理性学院派,信息密度拉满。</p>
+      <p class="dials">VARIANCE 4 · MOTION 2 · DENSITY 6 · 冷月白(直角)</p>
+    </a>
+
+    <a class="card" href="06-aurora.html">
+      <div class="row"><span class="tag">Aesthetic</span><span class="name">Aurora / Mesh 极光暖光</span></div>
+      <p class="desc">暖羊皮底 + 双层极光 mesh 缓动飘移 + 衬线大标题 + 右侧磨砂玻璃引语卡。光先于形。</p>
+      <p class="dials">VARIANCE 7 · MOTION 5 · DENSITY 4 · 暖光(浅)</p>
+    </a>
+
+    <a class="card" href="07-bento.html">
+      <div class="row"><span class="tag">Aesthetic</span><span class="name">Bento Grid 便当格</span></div>
+      <p class="desc">4 列不对称网格 + 深色 hero 跨格聚焦 + conic 环形进度 + 暖色禁令块。Apple Control Center 密度。</p>
+      <p class="dials">VARIANCE 7 · MOTION 3 · DENSITY 6 · 冷白(格)</p>
+    </a>
+
+    <a class="card" href="08-kinetic.html">
+      <div class="row"><span class="tag">Aesthetic</span><span class="name">Kinetic Typography 动态排版</span></div>
+      <p class="desc">超大显示字 + 加载 scramble 解码 + 全宽跑马灯 + 巨型禁令清单。排版即视觉主角。</p>
+      <p class="dials">VARIANCE 9 · MOTION 6 · DENSITY 4 · 暖纸(动)</p>
+    </a>
+
+    <a class="back" href="javascript:history.back()">← 返回</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light">
+<title>html-anything - 项目说明(动态排版)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after { box-sizing: border-box; }
+  :root {
+    --bg: #F4F1EA;
+    --ink: #16120E;
+    --muted: #6E665B;
+    --line: #DDD6C8;
+    --accent: #C0392B;
+    --accent-soft: rgba(192,57,43,.08);
+  }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; min-height: 100dvh; font-family: 'Bricolage Grotesque', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .display { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-variation-settings: "opsz" 96; }
+  .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+  .sans { font-family: 'Geist', system-ui, sans-serif; }
+
+  /* masthead */
+  .masthead { border-bottom: 1px solid var(--ink); padding: 14px 32px; display: flex; justify-content: space-between; align-items: baseline; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; background: var(--bg); z-index: 20; }
+  .masthead b { color: var(--ink); letter-spacing: .04em; font-weight: 500; }
+  .export-btn { font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0; padding: 5px 12px; transition: background .15s, color .15s; }
+  .export-btn:hover { background: var(--ink); color: var(--bg); }
+
+  .layout { width: 100%; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 248px 1fr; gap: 64px; align-items: start; }
+
+  /* left TOC */
+  .toc { position: sticky; top: 80px; max-height: calc(100dvh - 96px); overflow-y: auto; padding: 48px 6px 24px 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .toc::-webkit-scrollbar { width: 4px; } .toc::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; } .toc::-webkit-scrollbar-track { background: transparent; }
+  .toc h3 { font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+  .toc-search { width: 100%; margin: 0 0 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); font-family: 'Geist Mono', monospace; font-size: 12px; }
+  .toc-search::placeholder { color: var(--muted); } .toc-search:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; border-bottom: 1px solid var(--line); }
+  .toc li:first-child { border-top: 1px solid var(--line); }
+  .toc li.search-hidden { display: none; }
+  .toc a { display: flex; gap: 12px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 12px 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; transition: color .15s, padding-left .15s; border-left: 2px solid transparent; padding-left: 0; }
+  .toc a::before { content: counter(toc, decimal-leading-zero); font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--line); min-width: 22px; font-weight: 400; }
+  .toc a:hover { padding-left: 8px; }
+  .toc a.active { color: var(--accent); padding-left: 8px; border-left-color: var(--accent); }
+  .toc a.active::before { color: var(--accent); }
+
+  /* main */
+  .main { padding: 48px 0 96px; min-width: 0; }
+  .hero { padding: 32px 0 48px; }
+  .hero .tag { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); letter-spacing: .04em; margin: 0 0 18px; }
+  .hero h1 { font-size: clamp(48px, 11vw, 120px); line-height: .92; letter-spacing: -0.04em; font-weight: 800; margin: 0; font-variation-settings: "opsz" 96; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero-tag { font-family: 'Geist', sans-serif; font-size: clamp(17px, 2vw, 21px); color: var(--muted); max-width: 44ch; margin: 24px 0 0; line-height: 1.4; font-weight: 400; }
+
+  section { padding: 48px 0; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  section h2 { font-size: clamp(28px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 20px; line-height: 1; font-variation-settings: "opsz" 96; }
+  section h2 .n { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); vertical-align: super; margin-right: 14px; font-weight: 400; }
+  section h3 { font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; margin: 28px 0 12px; }
+  section p { font-family: 'Geist', sans-serif; font-size: 16px; margin: 0 0 16px; max-width: 64ch; line-height: 1.6; }
+
+  pre { position: relative; background: #EDE9DF; border: 1px solid var(--line); border-radius: 0; padding: 18px 20px; margin: 16px 0; overflow-x: auto; }
+  pre code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+  pre::before { position: absolute; top: -1px; right: 12px; font-family: 'Geist Mono', monospace; font-size: 10px; background: var(--ink); color: var(--bg); padding: 2px 8px; text-transform: uppercase; letter-spacing: .08em; content: attr(data-lang); }
+
+  /* ban-list — the kinetic signature, oversized struck list */
+  .ban-list { list-style: none; margin: 24px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; border-top: 1px solid var(--line); }
+  .ban-list li { font-size: clamp(20px, 2.6vw, 28px); font-weight: 600; padding: 14px 0; border-bottom: 1px solid var(--line); letter-spacing: -0.02em; }
+  .ban-list li::before { content: "✕ "; color: var(--accent); font-weight: 400; }
+
+  .callout { border-left: 2px solid var(--accent); background: var(--accent-soft); padding: 16px 20px; margin: 20px 0; font-family: 'Geist', sans-serif; font-size: 15px; border-radius: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-family: 'Geist', sans-serif; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  td code { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--accent); }
+
+  .sequence { counter-reset: item; margin: 20px 0; padding: 0; list-style: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .sequence li { counter-increment: item; position: relative; padding: 12px 0 12px 48px; font-family: 'Geist', sans-serif; color: var(--ink); font-size: 16px; line-height: 1.6; }
+  .sequence li::before { content: counter(item, decimal-leading-zero); position: absolute; left: 0; top: 12px; color: var(--accent); font-family: 'Geist Mono', monospace; font-size: 13px; }
+
+  details { margin: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; }
+  summary { cursor: pointer; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+ "; color: var(--accent); font-family: 'Geist Mono', monospace; font-weight: 400; }
+  details[open] summary::before { content: "− "; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  details[open] > p, details[open] > .sequence { margin-top: 12px; }
+
+  .exit { padding: 56px 0 0; border-top: 1px solid var(--line); margin-top: 48px; }
+  .exit p { font-size: clamp(44px, 7vw, 88px); line-height: .98; letter-spacing: -0.04em; font-weight: 800; margin: 0; font-variation-settings: "opsz" 96; }
+  .exit p span { color: var(--accent); }
+  .exit .sig { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--muted); margin: 20px 0 0; letter-spacing: .04em; }
+
+  .menu-btn { display: none; }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
+    .menu-btn { display: flex; position: fixed; right: 16px; bottom: 16px; z-index: 70; width: 48px; height: 48px; border-radius: 999px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 12px; cursor: pointer; }
+    .toc { position: fixed; inset: 0 auto 0 0; width: min(82vw, 248px); transform: translateX(-105%); transition: transform .25s ease; box-shadow: 18px 0 46px rgba(0,0,0,.12); max-height: none; padding: 24px 20px; background: var(--bg); z-index: 60; overflow-y: auto; }
+    body.menu-open .toc { transform: none; }
+    .ban-list { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    .no-print, .toc, .menu-btn { display: none !important; }
+    .layout { display: block; padding: 0; }
+    .main { padding: 0; }
+    .masthead { position: static; }
+    body { background: #fff; color: #16120E; }
+    .hero h1 { font-size: 56pt; }
+    section h2 { font-size: 26pt; }
+    .ban-list li { font-size: 18pt; }
+    .exit p { font-size: 40pt; }
+    .lede, section p, pre, table, .callout, .sequence { max-width: 100% !important; }
+    section { break-inside: avoid; } h2 { break-after: avoid; }
+    pre, table, .sequence, details, .ban-list { break-inside: avoid; }
+    a[href]::after { content: " (" attr(href) ")"; font-size: .8em; color: #6E665B; }
+    @page { margin: 18mm 16mm; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .toc { transition: none; } }
+</style>
+</head>
+<body>
+  <button class="menu-btn no-print" id="menu-btn" aria-label="打开目录" aria-expanded="false">目录</button>
+  <div class="masthead">
+    <b>html-anything</b>
+    <button class="export-btn no-print" onclick="window.print()">导出 PDF</button>
+  </div>
+
+  <div class="layout">
+    <aside class="toc no-print">
+      <h3>本期目录</h3>
+      <input class="toc-search" id="toc-search" type="search" placeholder="筛选章节" aria-label="筛选章节" />
+      <ol>
+        <li><a href="#overview" class="toc-link">概述 <span class="sub">01</span></a></li>
+        <li><a href="#architecture" class="toc-link">技术架构 <span class="sub">02</span></a></li>
+        <li><a href="#quickstart" class="toc-link">快速上手 <span class="sub">03</span></a></li>
+        <li><a href="#api" class="toc-link">API / 用法 <span class="sub">04</span></a></li>
+      </ol>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <p class="tag mono">$ html-anything --no-slop</p>
+        <h1>本地 AI 代理驱动的<br/><em>HTML 编辑器</em></h1>
+        <p class="hero-tag">Markdown 即草稿,HTML 即成品。无需额外 API key,复用你已有的 CLI 登录会话。</p>
+      </header>
+
+      <section id="overview">
+        <h2 class="display"><span class="n">01</span>概述</h2>
+        <p>html-anything 是一个把 Markdown 转成设计精良 HTML 的工具链。它把"选模板、读内容、生成 HTML"这件事交给本地 AI 编码代理,你只管写 Markdown,成品的视觉由 skill 模板保证。</p>
+        <p>skill 是文件系统注册表 - 一个文件夹就是一个 skill,内含 SKILL.md(定义生成规则)和 example(视觉契约)。新增 skill 不需要改任何 TS 代码,放进目录即被自动加载。</p>
+        <ul class="ban-list">
+          <li>无需额外 API key</li>
+          <li>不改 TS 代码加 skill</li>
+          <li>复用 CLI 登录会话</li>
+          <li>浏览器打印导 PDF</li>
+        </ul>
+      </section>
+
+      <section id="architecture">
+        <h2 class="display"><span class="n">02</span>技术架构</h2>
+        <p>Next.js 16 + Turbopack 前端,pnpm monorepo(cli / next / e2e)。skill 是文件系统注册表,新增即加文件夹。</p>
+        <pre data-lang="text"><code>html-anything/
+├── cli/      # CLI 工作区
+├── next/     # Next.js 应用
+└── e2e/      # 端到端测试</code></pre>
+      </section>
+
+      <section id="quickstart">
+        <h2 class="display"><span class="n">03</span>快速上手</h2>
+        <h3>安装</h3>
+        <pre data-lang="bash"><code>git clone https://github.com/nexu-io/html-anything
+cd html-anything
+pnpm install</code></pre>
+        <h3>配置</h3>
+        <p>设置默认模板与 agent:</p>
+        <pre data-lang="bash"><code>html-anything config set-default-template doc-kinetic</code></pre>
+        <details>
+          <summary>典型工作流</summary>
+          <ol class="sequence">
+            <li>写 Markdown 草稿(内容)。</li>
+            <li>auto 命令自动匹配模板,或 convert 手动指定模板。</li>
+            <li>本地 AI 代理读 skill 的 prompt body + example,生成 HTML。</li>
+            <li>成品 HTML 严格遵循该 skill 的视觉契约。</li>
+            <li>导出 PDF 用浏览器打印,无需后端渲染。</li>
+          </ol>
+        </details>
+      </section>
+
+      <section id="api">
+        <h2 class="display"><span class="n">04</span>API / 用法</h2>
+        <div class="callout"><strong>提示:</strong>auto 命令会自动匹配模板,convert 命令需手动指定。</div>
+        <table>
+          <thead><tr><th>命令</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>auto</code></td><td>自动匹配模板并转换</td></tr>
+            <tr><td><code>convert</code></td><td>指定模板转换</td></tr>
+            <tr><td><code>templates</code></td><td>列出全部模板</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="exit">
+        <p class="display">exit <span>0</span></p>
+        <p class="sig">html-anything · 动态排版 · 顺序对了,页面就不是 AI 垃圾</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    var links = Array.from(document.querySelectorAll('.toc-link'));
+    var sections = Array.from(document.querySelectorAll('section[id]'));
+    if (!sections.length) return;
+    function setActive(id) { links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + id); }); }
+    function recompute() {
+      var vh = window.innerHeight, focus = vh * 0.3, current = sections[0].id;
+      for (var i = 0; i < sections.length; i++) { if (sections[i].getBoundingClientRect().top <= focus) current = sections[i].id; else break; }
+      var docEl = document.documentElement;
+      if (window.innerHeight + window.pageYOffset >= docEl.scrollHeight - 4) {
+        for (var j = sections.length - 1; j >= 0; j--) { if (sections[j].getBoundingClientRect().top < vh) { current = sections[j].id; break; } }
+      }
+      setActive(current);
+    }
+    var io = new IntersectionObserver(recompute, { rootMargin: '-30% 0px -68% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+    var sentinel = document.createElement('div'); sentinel.setAttribute('aria-hidden', 'true'); sentinel.style.cssText = 'height:1px;width:1px;'; document.body.appendChild(sentinel);
+    new IntersectionObserver(recompute, { rootMargin: '0px 0px 0px 0px', threshold: 0 }).observe(sentinel);
+    recompute();
+  })();
+
+  (function () {
+    var input = document.getElementById('toc-search'); if (!input) return;
+    var sections = Array.from(document.querySelectorAll('section[id]'));
+    var items = Array.from(document.querySelectorAll('.toc li'));
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      items.forEach(function (li, i) { var match = !q || (sections[i] && sections[i].textContent.toLowerCase().indexOf(q) !== -1); li.classList.toggle('search-hidden', !match); });
+    });
+  })();
+
+  (function () {
+    var menuBtn = document.getElementById('menu-btn'); if (!menuBtn) return;
+    var links = Array.from(document.querySelectorAll('.toc-link'));
+    function close() { document.body.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = '目录'; }
+    menuBtn.addEventListener('click', function () { var open = document.body.classList.toggle('menu-open'); menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.textContent = open ? '关闭' : '目录'; });
+    links.forEach(function (a) { a.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  })();
+  </script>
+</body>
+</html>
